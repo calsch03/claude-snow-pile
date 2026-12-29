@@ -1,6 +1,9 @@
 import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
 
+// Draws the desktop snow without the shader, to tell which of the two the app
+// fails to move.
+const isSimple = atom({ plugin: 'snow-pile', key: 'isSimple' } as const, false)
 const isOn = atom({ plugin: 'snow-pile', key: 'isOn' } as const, true)
 
 // Shown where the app does not play the shader: the same calm snow in CSS,
@@ -34,7 +37,7 @@ const PROMPT_ROWS = 10
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
-    await $.command.register({ name: 'snowfall', description: 'Turn the piling snow on or off' })
+    await $.command.register({ name: 'snowfall', description: 'Turn the piling snow on or off; "simple" switches the desktop drawing' })
     const on_ = (await $.store.get('isOn')) !== false
     await update($, isOn, () => on_)
     if (on_) {
@@ -44,7 +47,14 @@ export const register: Register = on => {
     return next(e)
   })
 
-  on('command.run', { command: 'snowfall' }, async $ => {
+  on('command.run', { command: 'snowfall' }, async ($, e) => {
+    if (e.args.trim() === 'simple') {
+      const simple = !(await read($, isSimple))
+      await update($, isSimple, () => simple)
+
+      return { text: simple ? 'Desktop snow: simple drawing, no melting.' : 'Desktop snow: full effect.' }
+    }
+
     const on_ = !(await read($, isOn))
     await update($, isOn, () => on_)
     await $.store.set('isOn', on_)
@@ -58,18 +68,17 @@ export const register: Register = on => {
   })
 
   // Desktop app: behind the conversation.
-  on('ui.render', { component: 'Backdrop' }, ($, e, next) => {
+  on('ui.render', { component: 'Backdrop' }, async ($, e, next) => {
     if (e.surface !== 'desktop' || e.props.plugin !== 'snow-pile') {
       return next(e)
     }
 
     const { Shader, Svg } = $.ui.resolve(e)
 
-    return (
-      <Shader module="./snow.ts">
-        <Svg source={STILL} alt="Snow settling at the foot of the window" />
-      </Shader>
-    )
+    // Interactive, or the app draws a picture that may not animate.
+    const snow = <Svg source={STILL} alt="Snow settling at the foot of the window" isInteractive />
+
+    return (await read($, isSimple)) ? snow : <Shader module="./snow.ts">{snow}</Shader>
   })
 
   // Terminal (fullscreen): flakes in the blank cells behind the interface.

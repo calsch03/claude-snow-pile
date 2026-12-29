@@ -1,1 +1,1 @@
-{ "name": "snow-pile", "version": "0.3.0", "description": "Falling snow that builds up and melts around the mouse cursor", "types": "./types/index.d.ts" }
+{ "name": "snow-pile", "version": "0.4.0", "description": "Falling snow that builds up and melts around the mouse cursor", "types": "./types/index.d.ts" }
