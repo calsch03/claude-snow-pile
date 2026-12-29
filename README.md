@@ -37,10 +37,10 @@ The pictures are previews drawn from the plugin's drawing code with a made-up ch
 In the terminal:
 
 ```
-claude plugin install snow-pile --marketplace calsch03/snow-pile-claude-code-plugin
+claude plugin install snow-pile --marketplace calsch03/claude-snow-pile
 ```
 
-In the desktop app: **Plugins → Add marketplace**, enter `calsch03/snow-pile-claude-code-plugin`, then install **snow-pile**.
+In the desktop app: **Plugins → Add marketplace**, enter `calsch03/claude-snow-pile`, then install **snow-pile**.
 
 ## Use
 
