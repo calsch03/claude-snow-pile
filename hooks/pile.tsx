@@ -11,6 +11,24 @@ type Pile = { heights: number[]; tick: number }
 const heights: number[] = []
 let cursor: { x: number; y: number } | null = null
 
+// Cuts each column near the cursor down to below it, at once: whatever lay
+// above the cut goes with it.
+const melt = (rows: number) => {
+  if (!cursor) {
+    return
+  }
+
+  const level = (rows - 1 - cursor.y) * 8
+  for (let dx = -RADIUS; dx <= RADIUS; dx++) {
+    const x = cursor.x + dx
+    const reach = Math.sqrt(1 - (dx / (RADIUS + 1)) ** 2)
+    const h = heights[x]
+    if (h !== undefined) {
+      heights[x] = Math.min(h, Math.max(0, Math.floor(level - reach * 12)))
+    }
+  }
+}
+
 const Snow: ClientModule<null, Pile> = (_props, surface) => {
   const { columns, rows } = surface
 
@@ -19,6 +37,8 @@ const Snow: ClientModule<null, Pile> = (_props, surface) => {
     let due = 0
     surface.onPointer(e => {
       cursor = e.type === 'leave' ? null : { x: e.x, y: e.y }
+      melt(surface.rows)
+      surface.setState({ heights: [...heights], tick })
     })
     surface.every(200, () => {
       const width = surface.columns
@@ -38,18 +58,7 @@ const Snow: ClientModule<null, Pile> = (_props, surface) => {
         heights[x] = Math.min(DEEPEST, (heights[x] ?? 0) + 1)
       }
 
-      if (cursor) {
-        const level = (surface.rows - 1 - cursor.y) * 8
-        for (let dx = -RADIUS; dx <= RADIUS; dx++) {
-          const x = cursor.x + dx
-          const reach = Math.sqrt(1 - (dx / (RADIUS + 1)) ** 2)
-          const floor = Math.max(0, level - reach * 12)
-          const h = heights[x]
-          if (h !== undefined && h > floor) {
-            heights[x] = Math.max(floor, h - Math.ceil(reach * 4))
-          }
-        }
-      }
+      melt(surface.rows)
 
       surface.setState({ heights: [...heights], tick: ++tick })
     })

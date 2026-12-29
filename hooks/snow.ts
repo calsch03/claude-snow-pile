@@ -20,9 +20,7 @@ const pile: Buffer = buffer({ size: [256, 1], float: 32 }, p => {
     if (q.gone === 0 && dist < RADIUS) {
       const reach = sqrt(max(1 - (dist / RADIUS) * (dist / RADIUS), 0))
       const floorY = max(q.at.y - reach * RADIUS - ground, 0)
-      if (h > floorY) {
-        h = max(floorY, h - dt * 90 * reach)
-      }
+      h = min(h, floorY)
     }
   }
   return vec4(clamp(h / MAX, 0, 1), 0, 0, 1)
