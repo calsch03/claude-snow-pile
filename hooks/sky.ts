@@ -107,17 +107,28 @@ const splash = (from: Splash | null, now: number) => {
 // The app's cards in the chat column take no styling from a plugin, so the page
 // color goes behind the whole column: flakes pass out of sight there. The
 // column is a fixed width, so its share of the window is picked by media query.
-const COLUMN_PX = 800
+const COLUMN_PX = 784
+const FADE_PX = 48
+// The app's left edge puts the column this far right of the window's middle.
+const RIGHT_PX = 22
 const veil = () => {
-  const widths = Array.from({ length: 23 }, (_, i) => 900 + i * 100)
-  const scale = (width: number) => `.v{transform:scaleX(${(COLUMN_PX / width).toFixed(3)})}`
+  const total = COLUMN_PX + 2 * FADE_PX
+  const widths = Array.from({ length: 77 }, (_, i) => 960 + i * 40)
+  const place = (width: number) => {
+    // The window is up to one step wider than the rule's, so measure by its middle.
+    const real = width + 20
+
+    return `.v{transform:translateX(${((RIGHT_PX * 160) / real).toFixed(3)}px) scaleX(${(total / real).toFixed(4)})}`
+  }
+  const edge = (FADE_PX / total).toFixed(3)
 
   return (
     '<style>.v{transform-box:view-box;transform-origin:80px 0px;transform:scaleX(.94)}' +
-    widths.map(width => `@media (min-width:${width}px){${scale(width)}}`).join('') +
+    widths.map(width => `@media (min-width:${width}px){${place(width)}}`).join('') +
     'stop{stop-color:#191919}@media (prefers-color-scheme:light){stop{stop-color:#ffffff}}</style>' +
-    '<linearGradient id="v"><stop offset="0" stop-opacity="0"/><stop offset=".05" stop-opacity=".95"/>' +
-    '<stop offset=".95" stop-opacity=".95"/><stop offset="1" stop-opacity="0"/></linearGradient>' +
+    '<linearGradient id="v"><stop offset="0" stop-opacity="0"/>' +
+    `<stop offset="${edge}" stop-opacity=".95"/><stop offset="${(1 - Number(edge)).toFixed(3)}" stop-opacity=".95"/>` +
+    '<stop offset="1" stop-opacity="0"/></linearGradient>' +
     '<rect class="v" width="160" height="90" fill="url(#v)"/>'
   )
 }
