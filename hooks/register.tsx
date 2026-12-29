@@ -1,14 +1,16 @@
 import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
-import { fresh, melt, sky, type Column } from './sky'
+import { fresh, melt, sky, type Column, type Splash } from './sky'
 
 const isOn = atom({ plugin: 'snow-pile', key: 'isOn' } as const, true)
 
 // The desktop drift, column by column. Empty until first drawn.
 const drift = atom({ plugin: 'snow-pile', key: 'drift' } as const, [] as Column[])
+// Where the last click melted some, for the drops it throws up.
+const splashed = atom({ plugin: 'snow-pile', key: 'splash' } as const, null as Splash | null)
 // The app's panels turn thin, or they hide the drift at the foot of the window.
-// The same fill as the person's own bubble in dark mode, with a light gray edge.
-const BACKING = { backgroundColor: '#1f1f1f', borderColor: '#4d4d4d', borderWidth: 1, radius: 10, paddingX: 12, paddingY: 8 } as const
+// The page's own color in dark mode, set off by a light gray edge.
+const BACKING = { backgroundColor: '#191919', borderColor: '#4d4d4d', borderWidth: 1, radius: 10, paddingX: 12, paddingY: 8 } as const
 const LOOK = {
   backdrop: { scene: 'snow', glass: { blur: 0, opacity: 0.25 } },
   // A solid backing, so flakes pass behind the words and not through them.
@@ -57,14 +59,19 @@ export const register: Register = on => {
     const columns = stored.length > 0 ? stored : fresh(now)
 
     // Interactive, or the app draws a picture that may not animate.
-    return <Svg source={sky(columns, now)} alt="Snow falling and piling up" isInteractive />
+    return <Svg source={sky(columns, now, await read($, splashed))} alt="Snow falling and piling up" isInteractive />
   })
 
   // A click on the bare background melts the drift there.
   on('ui.pointer', async ($, e, next) => {
     if (e.scene === 'snow') {
       const now = await $.clock.now()
-      await update($, drift, columns => melt(columns, e.x, e.y, now))
+      const before = await read($, drift)
+      const after = melt(before, e.x, e.y, now)
+      if (after.some((column, i) => column !== before[i])) {
+        await update($, drift, () => after)
+        await update($, splashed, () => ({ x: e.x, y: e.y, at: now }))
+      }
     }
 
     return next(e)

@@ -3,6 +3,10 @@
 // so every animation is placed by the clock and carries on where it was.
 
 export type Column = { base: number; since: number }
+export type Splash = { x: number; y: number; at: number }
+
+// Seconds a splash lasts.
+const SPLASH = 1.4
 
 const COUNT = 41
 const WIDE = 160 / (COUNT - 1)
@@ -71,7 +75,36 @@ const loose = (i: number, now: number) => {
   )
 }
 
-export const sky = (columns: Column[], now: number) => {
+// Droplets thrown up from where a click melted the drift: each drifts outward
+// while it rises and falls, then fades.
+const splash = (from: Splash | null, now: number) => {
+  const age = from ? (now - from.at) / 1000 : SPLASH
+  if (!from || age >= SPLASH) {
+    return ''
+  }
+
+  const x = from.x * 160
+  const y = from.y * 90
+  const timing = `${SPLASH}s linear -${Math.max(0, age).toFixed(2)}s both`
+  const drops = Array.from({ length: 14 }, (_, i) => {
+    const across = ((i - 6.5) * 1.6 + scatter(i + 3) * 2).toFixed(1)
+    const up = (4 + scatter(i + 11) * 7).toFixed(1)
+
+    return (
+      `<g style="--x:${across}px;animation:sx ${timing}"><g style="--u:${up}px;animation:sy ${timing}">` +
+      `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.18 + scatter(i + 5) * 0.18).toFixed(2)}"/></g></g>`
+    )
+  })
+
+  return (
+    '<style>@keyframes sx{from{transform:translateX(0px);opacity:1}70%{opacity:1}to{transform:translateX(var(--x));opacity:0}}' +
+    '@keyframes sy{0%{transform:translateY(0px);animation-timing-function:ease-out}' +
+    '45%{transform:translateY(calc(-1 * var(--u)));animation-timing-function:ease-in}100%{transform:translateY(5px)}}</style>' +
+    `<g fill="#ffffff">${drops.join('')}</g>`
+  )
+}
+
+export const sky = (columns: Column[], now: number, from: Splash | null = null) => {
   const drifts = columns.map((column, i) => drift(column, i, now))
 
   return (
@@ -82,6 +115,7 @@ export const sky = (columns: Column[], now: number) => {
     '</style>' +
     `<g fill="#ffffff" fill-opacity="0.95">${Array.from({ length: 90 }, (_, i) => loose(i, now)).join('')}` +
     `${drifts.map(d => d.flake).join('')}</g>` +
-    `<g fill="#e6eef8">${drifts.map(d => d.mound).join('')}</g></svg>`
+    `<g fill="#e6eef8">${drifts.map(d => d.mound).join('')}</g>` +
+    `${splash(from, now)}</svg>`
   )
 }
