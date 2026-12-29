@@ -109,16 +109,19 @@ const splash = (from: Splash | null, now: number) => {
 // column is a fixed width, so its share of the window is picked by media query.
 const COLUMN_PX = 784
 const FADE_PX = 48
-// The app's left edge puts the column this far right of the window's middle.
-const RIGHT_PX = 22
-const veil = () => {
+// The background spans the whole window, but the column is centred in what the
+// sidebar leaves: half the sidebar's width right of the window's middle. A
+// plugin cannot see the sidebar, so the person says whether it is open.
+const SIDEBAR_PX = { open: 280, closed: 44 }
+const veil = (isSidebarOpen: boolean) => {
+  const rightPx = (isSidebarOpen ? SIDEBAR_PX.open : SIDEBAR_PX.closed) / 2
   const total = COLUMN_PX + 2 * FADE_PX
   const widths = Array.from({ length: 77 }, (_, i) => 960 + i * 40)
   const place = (width: number) => {
     // The window is up to one step wider than the rule's, so measure by its middle.
     const real = width + 20
 
-    return `.v{transform:translateX(${((RIGHT_PX * 160) / real).toFixed(3)}px) scaleX(${(total / real).toFixed(4)})}`
+    return `.v{transform:translateX(${((rightPx * 160) / real).toFixed(3)}px) scaleX(${(total / real).toFixed(4)})}`
   }
   const edge = (FADE_PX / total).toFixed(3)
 
@@ -133,7 +136,7 @@ const veil = () => {
   )
 }
 
-export const sky = (columns: Column[], now: number, from: Splash | null = null) => {
+export const sky = (columns: Column[], now: number, from: Splash | null = null, isSidebarOpen = true) => {
   const drifts = columns.map((column, i) => drift(column, i, now))
 
   return (
@@ -144,7 +147,7 @@ export const sky = (columns: Column[], now: number, from: Splash | null = null) 
     '</style>' +
     `<g fill="#ffffff" fill-opacity="0.95">${Array.from({ length: 90 }, (_, i) => loose(i, now)).join('')}` +
     `${drifts.map(d => d.flake).join('')}</g>` +
-    veil() +
+    veil(isSidebarOpen) +
     `<g fill="#e6eef8">${drifts.map(d => d.mound).join('')}</g>` +
     `${splash(from, now)}</svg>`
   )

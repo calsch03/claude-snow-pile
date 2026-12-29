@@ -8,6 +8,8 @@ const isOn = atom({ plugin: 'snow-pile', key: 'isOn' } as const, true)
 const drift = atom({ plugin: 'snow-pile', key: 'drift' } as const, [] as Column[])
 // Where the last click melted some, for the drops it throws up.
 const splashed = atom({ plugin: 'snow-pile', key: 'splash' } as const, null as Splash | null)
+// Whether the desktop app's sidebar is open, which moves the chat column.
+const isSidebarOpen = atom({ plugin: 'snow-pile', key: 'isSidebarOpen' } as const, true)
 // The app's panels turn thin, or they hide the drift at the foot of the window.
 // The page's own color in dark mode.
 const BACKING = { backgroundColor: '#191919', radius: 10, paddingX: 12, paddingY: 8 } as const
@@ -22,7 +24,9 @@ const PROMPT_ROWS = 10
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
-    await $.command.register({ name: 'snowfall', description: 'Turn the piling snow on or off' })
+    await $.command.register({ name: 'snowfall', description: 'Turn the piling snow on or off; "sidebar" when you open or close the sidebar' })
+    const isOpen = (await $.store.get('isSidebarOpen')) !== false
+    await update($, isSidebarOpen, () => isOpen)
     const on_ = (await $.store.get('isOn')) !== false
     await update($, isOn, () => on_)
     const now = await $.clock.now()
@@ -45,7 +49,15 @@ export const register: Register = on => {
     return next(e)
   })
 
-  on('command.run', { command: 'snowfall' }, async $ => {
+  on('command.run', { command: 'snowfall' }, async ($, e) => {
+    if (e.args.trim() === 'sidebar') {
+      const isOpen = !(await read($, isSidebarOpen))
+      await update($, isSidebarOpen, () => isOpen)
+      await $.store.set('isSidebarOpen', isOpen)
+
+      return { text: isOpen ? 'Snow is cleared for an open sidebar.' : 'Snow is cleared for a closed sidebar.' }
+    }
+
     const on_ = !(await read($, isOn))
     await update($, isOn, () => on_)
     await $.store.set('isOn', on_)
@@ -70,7 +82,7 @@ export const register: Register = on => {
     const columns = stored.length > 0 ? stored : fresh(now)
 
     // Interactive, or the app draws a picture that may not animate.
-    return <Svg source={sky(columns, now, await read($, splashed))} alt="Snow falling and piling up" isInteractive />
+    return <Svg source={sky(columns, now, await read($, splashed), await read($, isSidebarOpen))} alt="Snow falling and piling up" isInteractive />
   })
 
   // A click on the bare background melts the drift there.

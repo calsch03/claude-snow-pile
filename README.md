@@ -48,4 +48,6 @@ While this repository is private, your computer needs GitHub access to it.
 
 `/snowfall` turns the snow off and on.
 
+On desktop, `/snowfall sidebar` switches between an open and a closed sidebar, so the cleared area stays behind the chat. It starts set to open.
+
 With reduced motion turned on in your system or app, the snow holds still.
