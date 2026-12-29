@@ -4,12 +4,20 @@ const BLOCKS = [' ', '▁', '▂', '▃', '▄', '▅', '▆', '▇', '█']
 const RADIUS = 7
 // Three of the four rows, so flakes keep some air above the deepest drift.
 const DEEPEST = 24
+// Eighths of a row one landed flake adds to the column it hit.
+const FLAKE = 2
 
-type Pile = { heights: number[]; tick: number }
+type Flake = { from: number; y: number; speed: number; phase: number }
+type Pile = { frame: number }
 
 // Heights are in eighths of a row. The pile lives as long as the instance.
 const heights: number[] = []
+let flakes: Flake[] = []
 let cursor: { x: number; y: number } | null = null
+
+// Where a flake is now: it sways about the column it entered at.
+const columnOf = (flake: Flake, width: number) =>
+  (Math.round(flake.from + Math.sin(flake.y * 1.6 + flake.phase) * 4) + width) % width
 
 // Cuts each column near the cursor down to below it, at once: whatever lay
 // above the cut goes with it.
@@ -33,47 +41,54 @@ const Snow: ClientModule<null, Pile> = (_props, surface) => {
   const { columns, rows } = surface
 
   if (surface.state === undefined) {
-    let tick = 0
+    let frame = 0
     let due = 0
     surface.onPointer(e => {
       cursor = e.type === 'leave' ? null : { x: e.x, y: e.y }
       melt(surface.rows)
-      surface.setState({ heights: [...heights], tick })
+      surface.setState({ frame: ++frame })
     })
     surface.every(200, () => {
       const width = surface.columns
+      const depth = surface.rows
       while (heights.length < width) {
         heights.push(0)
       }
       heights.length = width
 
-      // Snow gathers slowly, over about ten minutes, sliding into lower neighbors.
-      for (due += width / 150; due >= 1; due--) {
-        let x = Math.floor(Math.random() * width)
-        for (const side of [x - 1, x + 1]) {
-          if (side >= 0 && side < width && (heights[side] ?? 0) < (heights[x] ?? 0)) {
-            x = side
-          }
-        }
-        heights[x] = Math.min(DEEPEST, (heights[x] ?? 0) + 1)
+      // New flakes come in at the top, few enough that the drift takes minutes.
+      for (due += width / 375; due >= 1; due--) {
+        flakes.push({
+          from: Math.floor(Math.random() * width),
+          y: 0,
+          speed: 0.06 + Math.random() * 0.08,
+          phase: Math.random() * 6.3,
+        })
       }
 
-      melt(surface.rows)
+      // A flake that meets the drift or the ground stays in that very column.
+      flakes = flakes.filter(flake => {
+        flake.y += flake.speed
+        const x = columnOf(flake, width)
+        const h = heights[x] ?? 0
+        if ((depth - flake.y) * 8 > h) {
+          return true
+        }
+        heights[x] = Math.min(DEEPEST, h + FLAKE)
 
-      surface.setState({ heights: [...heights], tick: ++tick })
+        return false
+      })
+
+      melt(depth)
+      surface.setState({ frame: ++frame })
     })
-    surface.setState({ heights: [], tick: 0 })
+    surface.setState({ frame: 0 })
   }
 
   const { Box, Text } = surface.elements
-  const shown = surface.state?.heights ?? []
-  const now = surface.state?.tick ?? 0
   const falling = new Map<string, string>()
-  for (let i = 0; i < Math.floor((columns * rows) / 90); i++) {
-    const speed = 0.06 + ((i * 37) % 11) / 130
-    const y = Math.floor((i * 2.31 + now * speed) % rows)
-    const x = Math.floor((i * 41.3 + Math.sin((now * speed) / 1.5 + i) * 5 + columns * 8) % columns)
-    falling.set(`${x},${y}`, i % 2 === 0 ? '•' : '·')
+  for (const flake of flakes) {
+    falling.set(`${columnOf(flake, columns)},${Math.floor(flake.y)}`, flake.speed > 0.1 ? '•' : '·')
   }
 
   return (
@@ -82,7 +97,7 @@ const Snow: ClientModule<null, Pile> = (_props, surface) => {
         const base = (rows - 1 - row) * 8
         let line = ''
         for (let x = 0; x < columns; x++) {
-          const fill = Math.max(0, Math.min(8, Math.floor((shown[x] ?? 0) - base)))
+          const fill = Math.max(0, Math.min(8, (heights[x] ?? 0) - base))
           line += fill === 0 ? (falling.get(`${x},${row}`) ?? ' ') : BLOCKS[fill]
         }
 
