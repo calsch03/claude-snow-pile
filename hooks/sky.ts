@@ -104,6 +104,24 @@ const splash = (from: Splash | null, now: number) => {
   )
 }
 
+// The app's cards in the chat column take no styling from a plugin, so the page
+// color goes behind the whole column: flakes pass out of sight there. The
+// column is a fixed width, so its share of the window is picked by media query.
+const COLUMN_PX = 800
+const veil = () => {
+  const widths = Array.from({ length: 23 }, (_, i) => 900 + i * 100)
+  const scale = (width: number) => `.v{transform:scaleX(${(COLUMN_PX / width).toFixed(3)})}`
+
+  return (
+    '<style>.v{transform-box:view-box;transform-origin:80px 0px;transform:scaleX(.94)}' +
+    widths.map(width => `@media (min-width:${width}px){${scale(width)}}`).join('') +
+    'stop{stop-color:#191919}@media (prefers-color-scheme:light){stop{stop-color:#ffffff}}</style>' +
+    '<linearGradient id="v"><stop offset="0" stop-opacity="0"/><stop offset=".05" stop-opacity=".95"/>' +
+    '<stop offset=".95" stop-opacity=".95"/><stop offset="1" stop-opacity="0"/></linearGradient>' +
+    '<rect class="v" width="160" height="90" fill="url(#v)"/>'
+  )
+}
+
 export const sky = (columns: Column[], now: number, from: Splash | null = null) => {
   const drifts = columns.map((column, i) => drift(column, i, now))
 
@@ -115,6 +133,7 @@ export const sky = (columns: Column[], now: number, from: Splash | null = null) 
     '</style>' +
     `<g fill="#ffffff" fill-opacity="0.95">${Array.from({ length: 90 }, (_, i) => loose(i, now)).join('')}` +
     `${drifts.map(d => d.flake).join('')}</g>` +
+    veil() +
     `<g fill="#e6eef8">${drifts.map(d => d.mound).join('')}</g>` +
     `${splash(from, now)}</svg>`
   )

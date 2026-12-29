@@ -9,8 +9,8 @@ const drift = atom({ plugin: 'snow-pile', key: 'drift' } as const, [] as Column[
 // Where the last click melted some, for the drops it throws up.
 const splashed = atom({ plugin: 'snow-pile', key: 'splash' } as const, null as Splash | null)
 // The app's panels turn thin, or they hide the drift at the foot of the window.
-// The page's own color in dark mode, set off by a light gray edge.
-const BACKING = { backgroundColor: '#191919', borderColor: '#4d4d4d', borderWidth: 1, radius: 10, paddingX: 12, paddingY: 8 } as const
+// The page's own color in dark mode.
+const BACKING = { backgroundColor: '#191919', radius: 10, paddingX: 12, paddingY: 8 } as const
 const LOOK = {
   backdrop: { scene: 'snow', glass: { blur: 0, opacity: 0.25 } },
   // A solid backing, so flakes pass behind the words and not through them.
@@ -29,6 +29,17 @@ export const register: Register = on => {
     await update($, drift, columns => (columns.length > 0 ? columns : fresh(now)))
     if (on_) {
       await $.theme.set(LOOK)
+    }
+
+    return next(e)
+  })
+
+  // Each time the desktop app connects, the drift starts over from bare ground.
+  on('session.attach', async ($, e, next) => {
+    if (e.surface === 'desktop') {
+      const now = await $.clock.now()
+      await update($, drift, () => fresh(now))
+      await update($, splashed, () => null)
     }
 
     return next(e)

@@ -35,3 +35,20 @@ test('a click melts the desktop drift near it and nowhere else', () => {
   // A click high above the drift leaves it alone.
   expect(melt(fresh(0), 0.5, 0.2, 900000)[20]?.since).toBe(0)
 })
+
+test('the desktop drift starts over when the app connects again', async ($, on) => {
+  let drift: unknown
+  on('clock.now', () => ({ value: 5000 }))
+  on('state.set', (_, e) => {
+    if (e.key === 'drift') {
+      drift = e.value
+    }
+
+    return { value: { isSet: true, version: 1 } }
+  })
+  on('state.get', () => ({ value: { value: undefined, version: 0 } }))
+  on('session.attach', (_, e) => ({ clientId: e.clientId }))
+
+  await $.session.attach({ surface: 'desktop', clientId: 'desktop:default' })
+  expect((drift as { since: number }[] | undefined)?.[0]?.since).toBe(5000)
+})
