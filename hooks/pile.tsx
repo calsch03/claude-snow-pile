@@ -17,9 +17,8 @@ type Pile = { frame: number }
 // Heights are in eighths of a row. The pile lives as long as the instance.
 const heights: number[] = []
 let flakes: Flake[] = []
-// What melting throws up, and the columns it melted since the last frame.
+// What melting throws up.
 let spray: Spray[] = []
-const melted = new Set<number>()
 let cursor: { x: number; y: number } | null = null
 
 // Where a flake is now: it sways about the column it entered at.
@@ -41,7 +40,6 @@ const melt = (rows: number) => {
     const cut = Math.max(0, Math.floor(level - reach * 12))
     if (h !== undefined && h > cut) {
       heights[x] = cut
-      melted.add(x)
       // A splash leaves from the new surface, away from the pointer.
       if (spray.length < 60 && Math.random() < 0.6) {
         spray.push({
@@ -77,14 +75,7 @@ const Snow: ClientModule<null, Pile> = (_props, surface) => {
   if (surface.state === undefined) {
     let frame = 0
     let due = 0
-    // Redraws, and tells the hooks which columns dripped.
-    const show = () => {
-      if (melted.size > 0) {
-        surface.post({ columns: [...melted].filter((_, i) => i % 3 === 0) })
-        melted.clear()
-      }
-      surface.setState({ frame: ++frame })
-    }
+    const show = () => surface.setState({ frame: ++frame })
     surface.onPointer(e => {
       cursor = e.type === 'leave' ? null : { x: e.x, y: e.y }
       melt(surface.rows)

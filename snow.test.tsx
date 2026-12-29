@@ -1,4 +1,5 @@
 import { expect, test } from 'claude-code/testing'
+import { fresh, melt } from './hooks/sky'
 
 const BAND = {
   plugin: 'snow-pile',
@@ -25,4 +26,12 @@ test('snow piles up and melts under the pointer', async ($, on) => {
   const after = await count()
   expect(after[3]).toBeLessThan(before[3] ?? 0)
   await ui.unmount()
+})
+
+test('a click melts the desktop drift near it and nowhere else', () => {
+  const grown = melt(fresh(0), 0.5, 0.98, 900000)
+  expect(grown[20]?.since).toBe(900000)
+  expect(grown[0]?.since).toBe(0)
+  // A click high above the drift leaves it alone.
+  expect(melt(fresh(0), 0.5, 0.2, 900000)[20]?.since).toBe(0)
 })
