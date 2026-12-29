@@ -7,10 +7,11 @@ const isOn = atom({ plugin: 'snow-pile', key: 'isOn' } as const, true)
 // The desktop drift, column by column. Empty until first drawn.
 const drift = atom({ plugin: 'snow-pile', key: 'drift' } as const, [] as Column[])
 // The app's panels turn thin, or they hide the drift at the foot of the window.
-const BACKING = { backgroundColor: 'surface-0', radius: 8, paddingX: 12, paddingY: 4 } as const
+// The same fill as the person's own bubble in dark mode, with a light gray edge.
+const BACKING = { backgroundColor: '#1f1f1f', borderColor: '#4d4d4d', borderWidth: 1, radius: 10, paddingX: 12, paddingY: 8 } as const
 const LOOK = {
   backdrop: { scene: 'snow', glass: { blur: 0, opacity: 0.25 } },
-  // A page-colored backing, so flakes pass behind the words and not through them.
+  // A solid backing, so flakes pass behind the words and not through them.
   style: { AssistantMessage: BACKING, ToolUse: BACKING },
 }
 
