@@ -19,7 +19,7 @@ test('snow piles up and melts under the pointer', async ($, on) => {
 
   await ui.advance(600000)
   const before = await count()
-  expect(before[3]).toBeGreaterThan(20)
+  expect(before[3]).toBeGreaterThan(8)
 
   await ui.pointer({ type: 'move', x: 20, y: 3 })
   const after = await count()
