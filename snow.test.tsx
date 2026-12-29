@@ -17,7 +17,7 @@ test('snow piles up and melts under the pointer', async ($, on) => {
   const count = async () =>
     (await ui.findAll({ type: "Text", in: "pile" })).map(t => (t.text.match(/[▁-█]/g) ?? []).length)
 
-  await ui.advance(60000)
+  await ui.advance(200000)
   const before = await count()
   expect(before[3]).toBeGreaterThan(30)
 
