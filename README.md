@@ -42,8 +42,6 @@ claude plugin install snow-pile --marketplace calsch03/snow-pile-claude-code-plu
 
 In the desktop app: **Plugins → Add marketplace**, enter `calsch03/snow-pile-claude-code-plugin`, then install **snow-pile**.
 
-While this repository is private, your computer needs GitHub access to it.
-
 ## Use
 
 `/snowfall` turns the snow off and on.
@@ -51,3 +49,7 @@ While this repository is private, your computer needs GitHub access to it.
 On desktop, `/snowfall sidebar` switches between an open and a closed sidebar, so the cleared area stays behind the chat. It starts set to open.
 
 With reduced motion turned on in your system or app, the snow holds still.
+
+## License
+
+[MIT](LICENSE)
