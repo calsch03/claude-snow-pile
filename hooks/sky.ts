@@ -8,14 +8,14 @@ const COUNT = 41
 const WIDE = 160 / (COUNT - 1)
 const FOOT = 91
 // One landed flake raises its column this much, in viewBox units (90 = window).
-const STEP = 1.1
+const STEP = 0.45
 const MELT = 13
 
 const scatter = (n: number) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1
 
 // Two slow waves, so neighbors stay close and the drift rolls.
 const tallest = (i: number) => 7 + 2.5 * Math.sin(i * 0.37) + 1.5 * Math.sin(i * 0.93 + 2)
-const fallTime = (i: number) => 40 + scatter(i + 7) * 25
+const fallTime = (i: number) => 34 + scatter(i + 7) * 20
 
 export const fresh = (now: number): Column[] => Array.from({ length: COUNT }, () => ({ base: 0, since: now }))
 
@@ -47,22 +47,12 @@ const drift = (column: Column, i: number, now: number) => {
   const fall = fallTime(i)
   const timing = `${(steps * fall).toFixed(1)}s`
   const delay = `-${Math.max(0, (now - column.since) / 1000).toFixed(1)}s`
-  const frames: string[] = []
-
-  for (let k = 0; k < steps; k++) {
-    const landing = FOOT - Math.min(top, column.base + k * STEP) + 3
-    frames.push(
-      `${((k / steps) * 100).toFixed(2)}%{transform:translateY(0px)}` +
-        `${(((k + 1) / steps) * 100 - 0.01).toFixed(2)}%{transform:translateY(${landing.toFixed(1)}px)}`,
-    )
-  }
-
   // The mound sits low by what it has yet to gain.
   const sunk = (top - column.base).toFixed(2)
   // A column melted to nothing is sunk past the foot, out of sight.
   return {
-    style: `@keyframes f${i}{${frames.join('')}}@keyframes g${i}{from{transform:translateY(${sunk}px)}to{transform:translateY(0px)}}`,
-    flake: `<circle cx="${x}" cy="-3" r="0.35" style="animation:f${i} ${timing} linear ${delay} infinite"/>`,
+    style: `@keyframes g${i}{from{transform:translateY(${sunk}px)}to{transform:translateY(0px)}}`,
+    flake: `<circle cx="${x}" cy="-3" r="0.16" style="animation:a ${fall.toFixed(1)}s linear ${delay} infinite"/>`,
     mound:
       `<ellipse cx="${x}" cy="${FOOT}" rx="${(WIDE * 1.3).toFixed(1)}" ry="${top.toFixed(2)}" ` +
       `style="animation:g${i} ${timing} steps(${steps},end) ${delay} both"/>`,
@@ -77,7 +67,7 @@ const loose = (i: number, now: number) => {
 
   return (
     `<g transform="translate(${x.toFixed(1)} 0)"><g style="animation:s ${sway}s ease-in-out -${((now / 1000) % (sway * 2)).toFixed(1)}s infinite alternate">` +
-    `<circle cy="-3" r="${(0.25 + (i % 3) * 0.12).toFixed(2)}" style="animation:a ${fall}s linear -${phase.toFixed(1)}s infinite"/></g></g>`
+    `<circle cy="-3" r="${(0.1 + (i % 3) * 0.05).toFixed(2)}" style="animation:a ${fall}s linear -${phase.toFixed(1)}s infinite"/></g></g>`
   )
 }
 
@@ -90,7 +80,7 @@ export const sky = (columns: Column[], now: number) => {
     '@keyframes s{from{transform:translateX(-4px)}to{transform:translateX(4px)}}' +
     drifts.map(d => d.style).join('') +
     '</style>' +
-    `<g fill="#b9d0ea" fill-opacity="0.8">${Array.from({ length: 60 }, (_, i) => loose(i, now)).join('')}` +
+    `<g fill="#ffffff" fill-opacity="0.95">${Array.from({ length: 90 }, (_, i) => loose(i, now)).join('')}` +
     `${drifts.map(d => d.flake).join('')}</g>` +
     `<g fill="#e6eef8">${drifts.map(d => d.mound).join('')}</g></svg>`
   )
