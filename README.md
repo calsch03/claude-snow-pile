@@ -2,10 +2,9 @@
 
 A Claude Code plugin: snow falls behind your work, builds up, and melts around the mouse cursor. No background or colour theme is changed.
 
-- **Desktop app:** flakes and a drift along the bottom of the window, behind the conversation.
-- **Terminal (fullscreen only):** flakes in blank space, and a four-row drift above the prompt that melts on mouse hover.
+- **Desktop app:** flakes behind the conversation, and a drift above the prompt that melts on mouse hover.
+- **Terminal (fullscreen only):** flakes in blank space, and a four-row drift above the prompt that splashes and melts on mouse hover.
 - `/snowfall` turns it off and on.
-- `/snowfall simple` switches the desktop app to a plain animation without melting.
 
 ## Install
 
