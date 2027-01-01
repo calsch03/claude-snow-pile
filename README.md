@@ -48,6 +48,19 @@ In the desktop app: **Plugins → Add marketplace**, enter `calsch03/claude-snow
 
 On desktop, `/snowfall sidebar` switches between an open and a closed sidebar, so the cleared area stays behind the chat. It starts set to open.
 
+### Keeping the desktop snow moving
+
+The desktop app pauses background animation while its window is not focused. To get around that, the plugin draws the snow again every 20 seconds, which can show as a very small jump.
+
+| Command | What it does |
+| --- | --- |
+| `/snowfall redraw` | Shows the current setting |
+| `/snowfall redraw 15` | Redraws every 15 seconds (5 to 300) |
+| `/snowfall redraw off` | Stops redrawing; the snow may pause when unfocused |
+| `/snowfall redraw default` | Goes back to 20 seconds |
+
+Your setting is remembered. Above roughly 20 seconds, the snow may freeze between redraws.
+
 With reduced motion turned on in your system or app, the snow holds still.
 
 ## License

@@ -1,6 +1,6 @@
 {
   "name": "snow-pile",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Falling snow that builds up and melts around the mouse cursor",
   "types": "./types/index.d.ts",
   "author": {
