@@ -1,4 +1,4 @@
-import { expect, test } from 'claude-code/testing'
+import { expect, mock, test } from 'claude-code/testing'
 import { fresh, melt } from './hooks/sky'
 
 const BAND = {
@@ -51,4 +51,33 @@ test('the desktop drift starts over when the app connects again', async ($, on) 
 
   await $.session.attach({ surface: 'desktop', clientId: 'desktop:default' })
   expect((drift as { since: number }[] | undefined)?.[0]?.since).toBe(5000)
+})
+
+test('the desktop snow is redrawn every 20 s unless told otherwise', async ($, on) => {
+  const clock = mock.clock(on)
+  mock.store(on)
+  let redraws = 0
+  on('state.get', () => ({ value: { value: undefined, version: 0 } }))
+  on('state.set', (_, e) => {
+    if (e.key === 'ticks') {
+      redraws += 1
+    }
+
+    return { value: { isSet: true, version: 1 } }
+  })
+  on('command.register', () => ({ value: undefined }))
+  on('theme.set', () => ({ value: undefined }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+
+  await $.session.start({ cwd: '/tmp', source: 'startup' })
+  await clock.advance(60000)
+  expect(redraws).toBe(3)
+
+  await $.command.run({ command: 'snowfall', args: 'redraw 10' })
+  await clock.advance(60000)
+  expect(redraws).toBe(9)
+
+  await $.command.run({ command: 'snowfall', args: 'redraw off' })
+  await clock.advance(60000)
+  expect(redraws).toBe(9)
 })

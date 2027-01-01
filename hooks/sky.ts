@@ -50,7 +50,7 @@ const drift = (column: Column, i: number, now: number) => {
   const steps = Math.max(1, Math.ceil((top - column.base) / STEP))
   const fall = fallTime(i)
   const timing = `${(steps * fall).toFixed(1)}s`
-  const delay = `-${Math.max(0, (now - column.since) / 1000).toFixed(1)}s`
+  const delay = `-${Math.max(0, (now - column.since) / 1000).toFixed(3)}s`
   // The mound sits low by what it has yet to gain.
   const sunk = (top - column.base).toFixed(2)
   // A column melted to nothing is sunk past the foot, out of sight.
@@ -70,8 +70,8 @@ const loose = (i: number, now: number) => {
   const phase = (now / 1000 + scatter(i + 101) * fall) % fall
 
   return (
-    `<g transform="translate(${x.toFixed(1)} 0)"><g style="animation:s ${sway}s ease-in-out -${((now / 1000) % (sway * 2)).toFixed(1)}s infinite alternate">` +
-    `<circle cy="-3" r="${(0.1 + (i % 3) * 0.05).toFixed(2)}" style="animation:a ${fall}s linear -${phase.toFixed(1)}s infinite"/></g></g>`
+    `<g transform="translate(${x.toFixed(1)} 0)"><g style="animation:s ${sway}s ease-in-out -${((now / 1000) % (sway * 2)).toFixed(3)}s infinite alternate">` +
+    `<circle cy="-3" r="${(0.1 + (i % 3) * 0.05).toFixed(2)}" style="animation:a ${fall}s linear -${phase.toFixed(3)}s infinite"/></g></g>`
   )
 }
 
